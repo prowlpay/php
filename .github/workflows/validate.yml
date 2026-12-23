@@ -1,0 +1,30 @@
+name: Validate
+
+# Packagist has no publish step: it reads this repo directly.
+# One-time setup: submit https://github.com/prowlpay/php on
+# packagist.org and enable the GitHub webhook / Packagist service
+# so new tags are picked up automatically. After that, releasing
+# is just tagging: bump nothing (Packagist uses the git tag),
+# repo > Releases > Draft a new release > tag vX.Y.Z > Publish.
+# This workflow only validates composer.json and runs tests on
+# releases and pushes to main.
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, json
+      - run: composer validate --strict
+      - run: php tests/test.php
